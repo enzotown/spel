@@ -280,7 +280,7 @@
     var r = clamp(9 * s, 6, 12);
     var gapx = r * 2.9;
     for (var i = 0; i < 4; i++) {
-      var x = L.m + r + i * gapx, y = L.m + r;
+      var x = Math.max(L.m, 76) + r + i * gapx, y = L.m + r;
       star(x, y, r, i < G.stjarnor ? COL.star : 'rgba(255,250,243,.75)', i < G.stjarnor ? COL.starD : 'rgba(140,130,110,.35)');
     }
   }
@@ -288,7 +288,7 @@
   function fragaRad() {
     var s = L.s;
     var text = G.fas === 'fest' ? 'Tryck på en pinne och hör hur den är.' : 'Pinnarna ska stå i rad — kortast först.';
-    txt(text, W / 2, L.qY + 12 * s, clamp(19 * s, 13, 26), COL.ink, 'center', 800, W - 2 * L.m);
+    txt(text, W / 2, L.qY + 12 * s, clamp(19 * s, 13, 26), COL.ink, 'center', 800, W - 2 * Math.max(L.m, 76));
   }
 
   /* ---------------- pinnarna ---------------- */
