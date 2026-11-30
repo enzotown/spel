@@ -499,7 +499,7 @@ function drawHUD() {
   // stjärnor uppe till höger
   const r = s * 0.62;
   for (let i = 0; i < 3; i++) {
-    drawStjarna(W - s * 1.2 - i * (r * 2.5), py, r, i < G.stars, 1);
+    drawStjarna(W - s * 1.2 - (2 - i) * (r * 2.5), py, r, i < G.stars, 1);
   }
   // antal i skålen som prickar
   if (G.mode === 'spel') {
