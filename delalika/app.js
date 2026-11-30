@@ -284,7 +284,7 @@
   function stjarnrad() {
     var s = L.s, r = clamp(9 * s, 6, 12), gapx = r * 2.9;
     for (var i = 0; i < 5; i++) {
-      var x = L.m + r + i * gapx, y = L.m + r;
+      var x = Math.max(L.m, 76) + r + i * gapx, y = L.m + r;
       star(x, y, r, i < G.stjarnor ? COL.star : 'rgba(255,250,243,.8)',
         i < G.stjarnor ? COL.starD : 'rgba(140,130,110,.35)');
     }

@@ -583,7 +583,7 @@ function drawKotten() {
 
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
-  text('Slå rutan', W * 0.035, L.topBar * 0.5,
+  text('Slå rutan', Math.max(W * 0.035, 76), L.topBar * 0.5,
     fitFont('Slå rutan', fs, W * 0.34, 11), COL.ink, 'left');
 
   const sr = L.starR, gap = sr * 0.62;

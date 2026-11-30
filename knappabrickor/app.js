@@ -629,7 +629,8 @@ function drawKotten() {
 
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
-  text('Knäppa brickor', W * 0.035, L.topBar * 0.5,
+  /* Kottens hörn (80×80 uppe till vänster) ska vara tomt: rubriken börjar tidigast vid x=76 */
+  text('Knäppa brickor', Math.max(W * 0.035, 76), L.topBar * 0.5,
     fitFont('Knäppa brickor', fs, W * 0.34, 11), COL.ink, 'left');
 
   /* stjärnorna: en per klar ring */
