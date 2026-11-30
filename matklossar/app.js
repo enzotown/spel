@@ -117,6 +117,7 @@
     var m = clamp(Math.min(W, H) * 0.032, 10, 26);
     var starR = clamp(9 * s, 6, 12);
     var qY = m + starR * 2 + 16 * s;
+    if (W < 520 && qY < 88) qY = 88;
     var gh = clamp(H * 0.105, 48, 94);
     var guessY = qY + 16 * s;
     var topH = guessY + gh + clamp(H * 0.022, 8, 20);

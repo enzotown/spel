@@ -453,7 +453,7 @@ function drawTray() {
 
 function drawHUD() {
   const fs = clamp(L.topBar * 0.20, 13, 22);
-  text('Plockepinn', W * 0.045, L.topBar * 0.5, fs, COL.ink, 'left');
+  text('Plockepinn', Math.max(84, W * 0.045), L.topBar * 0.5, fs, COL.ink, 'left');
 
   const p = 1 + 0.03 * Math.sin(G.t * 4.4);
   el(L.spX, L.spY + 2, L.spR * p, L.spR * p, 'rgba(90,70,45,.16)');

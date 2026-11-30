@@ -496,7 +496,7 @@
       ts -= 1;
       ctx.font = '800 ' + ts + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
     }
-    ctx.fillText(txt, L.m, L.topBar * 0.5);
+    ctx.fillText(txt, Math.max(84, L.m), L.topBar * 0.5);
     ctx.restore();
     drawStjar();
   }
