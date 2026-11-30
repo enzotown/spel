@@ -669,7 +669,7 @@ function drawKotten() {
 /* ---------------- rita: HUD ---------------- */
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
-  text('Kasta pinnarna', W * 0.042, L.topBar * 0.5, fitFont('Kasta pinnarna', fs, W * 0.36, 11), COL.ink, 'left');
+  text('Kasta pinnarna', Math.max(W * 0.042, 78), L.topBar * 0.5, fitFont('Kasta pinnarna', fs, W * 0.36, 11), COL.ink, 'left');
 
   /* vems tur: två pjäser i mitten, den aktivas lyser */
   const cx = W * 0.55;

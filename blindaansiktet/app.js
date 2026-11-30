@@ -618,7 +618,7 @@ function drawKotten() {
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
   const titel = 'Blinda ansiktet';
-  text(titel, W * 0.035, L.topBar * 0.5, fitFont(titel, fs, W * 0.34, 11), COL.ink, 'left');
+  text(titel, Math.max(W * 0.035, 78), L.topBar * 0.5, fitFont(titel, fs, W * 0.34, 11), COL.ink, 'left');
 
   const sr = L.starR, gap = sr * 0.62;
   const span = RUNDOR * sr * 2 + (RUNDOR - 1) * gap;

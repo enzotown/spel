@@ -668,12 +668,13 @@
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = COL.ink;
     var txt = 'Vilken hör inte hit?';
-    var maxW = L.stjar[0].x - L.stjar[0].r - L.m - 12;
+    var tx = Math.max(L.m, 78);
+    var maxW = L.stjar[0].x - L.stjar[0].r - tx - 12;
     while (ctx.measureText(txt).width > maxW && ts > 11) {
       ts -= 1;
       ctx.font = '800 ' + ts + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
     }
-    ctx.fillText(txt, L.m, L.topBar * 0.5);
+    ctx.fillText(txt, tx, L.topBar * 0.5);
     ctx.restore();
     drawStjar(t);
   }
