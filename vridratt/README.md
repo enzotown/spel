@@ -27,18 +27,24 @@ Forskningen bakom valet (se `ideer/research-2026-11-26-vridratt.md`):
 ## Formen
 
 - En sida: `index.html` + `app.js`, ingen byggsteg, inga beroenden.
-- Åtta bitar ritade i canvas som unioner av polygoner, cirklar, streck och
+- Tolv bitar ritade i canvas som unioner av polygoner, cirklar, streck och
   bågar — samma ritfunktion ritar biten och urtaget, så formerna kan aldrig
   glida ifrån varandra. Alla bitar är osymmetriska (en vridning ska synas).
+- Tre nivåer (Lätt, Mellan, Svår) med sex bitar var; svårare nivå börjar med
+  biten vriden fler kvartsvarv. Efter alla tre blir det fest med alla tolv.
 - Bara tryck: inget att dra, inget att missa. Varje tryck är ett kvarts varv åt
   samma håll och när biten står rätt faller den på plats — det finns ingen väg
-  att göra fel, bara fler varv.
+  att göra fel, bara fler varv. **Hela startskärmen startar spelet**, så ett
+  barn som trycker på demobiten (det som rör sig) kommer alltid in.
 - Ingen förlust, ingen tid, inga poäng som dras. Efter 8,5 sekunder börjar
   urtaget lysa och Kotten säger "Titta på skuggan!".
 - Porträtt och landskap: bänken ritas om vid rotation, Kotten står under bänken i
   porträtt och till vänster i landskap.
 - Rösten är Shipholms egna mp3-filer (`ljud/`, `nst`, fart 0.9); webbläsarens
   talsyntes är reserv om en fil saknas.
+- Service worker: `index.html` och `app.js` hämtas network-first, så en ny
+  version når en iPad som redan spelat; ljud och ikoner cache-first för offline.
+  Höj `?v=` i `index.html` och `CACHE` i `sw.js` när appen ändras.
 
 ## AI
 
