@@ -493,10 +493,10 @@
     ctx.restore();
   }
 
-  function drawStjar() {
+  function drawStjar(alla) {
     for (var i = 0; i < 6; i++) {
       var s = L.stjar[i];
-      if (G.klar[i]) {
+      if (alla || G.klar[i]) {
         circ(s.x, s.y, s.r, COL.star);
         ctx.save();
         ctx.translate(s.x, s.y); ctx.scale(s.r * 0.052, s.r * 0.052);
@@ -516,7 +516,7 @@
     }
   }
 
-  function drawHuvud() {
+  function drawHuvud(alla) {
     var ts = clamp(Math.min(W, H) * 0.052, 13, 26);
     ctx.save();
     ctx.font = '800 ' + ts + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
@@ -530,7 +530,7 @@
     }
     ctx.fillText(txt, Math.max(84, L.m), L.topBar * 0.5);
     ctx.restore();
-    drawStjar();
+    drawStjar(alla);
   }
 
   function drawBrada() {
@@ -739,7 +739,7 @@
   }
 
   function drawFest(t) {
-    drawHuvud();
+    drawHuvud(true);
     var titelY = L.topBar + clamp(H * 0.04, 14, 34);
     textFit('Alla passar!', W / 2, titelY, W * 0.8, clamp(Math.min(W, H) * 0.058, 17, 38), COL.ink, 800);
 
@@ -787,6 +787,14 @@
     rr(bx - tw / 2, ty - 12, tw, 24, 12, 'rgba(255,250,243,0.85)');
     ctx.restore();
     textFit('en gång till', bx, ty, W * 0.5, clamp(Math.min(W, H) * 0.028, 10, 16), COL.ink, 700);
+
+    /* Kotten står kvar på festen också, så figuren inte försvinner när barnet klarat allt */
+    var kw = clamp(Math.min(W, H) * 0.15, 56, 118);
+    var kx = clamp(W * 0.11, kw * 0.66, W * 0.20), ky = H - clamp(H * 0.012, 4, 14);
+    ctx.save(); ctx.globalAlpha = 0.14;
+    ell(kx, ky - 2, kw * 0.26, kw * 0.05, '#3f3a34');
+    ctx.restore();
+    K(kx, ky, kw, { wave: 0.5 + 0.5 * Math.sin(t * 5) });
   }
 
   function drawGnistor(dt) {
