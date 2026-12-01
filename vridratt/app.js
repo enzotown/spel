@@ -920,8 +920,16 @@
   requestAnimationFrame(frame);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    /* Fanns redan en service worker (en iPad som spelat förut) laddas sidan om
+       en gång när den nya tar över – då syns den nya versionen direkt i stället
+       för först vid nästa besök. */
+    var hadeController = !!navigator.serviceWorker.controller;
+    var laddatOm = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadeController && !laddatOm) { laddatOm = true; location.reload(); }
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
