@@ -28,6 +28,8 @@
     berry: '#4b5a9e', berryD: '#37436f', berryL: '#8b9bdd',
     red: '#d9584f'
   };
+  /* vad spelet går ut på – sägs (och står på startsidan) när barnet trycker på Spela */
+  var INTRO = 'Du och Kotten turas om att flytta bär. Tryck på en skål med bär, så lägger du ett bär i varje skål framåt.';
   var talord = ['', 'Ett', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju',
     'Åtta', 'Nio', 'Tio', 'Elva', 'Tolv'];
 
@@ -437,11 +439,26 @@
     } catch (e) { errs.push('kotten: ' + e); }
   }
 
+  /* text på flera rader, centrerad */
+  function radbryt(text, x, y, size, maxW) {
+    ctx.save();
+    ctx.font = '700 ' + size + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
+    var ord = text.split(' '), rad = '', rader = [];
+    for (var i = 0; i < ord.length; i++) {
+      var prov = rad ? rad + ' ' + ord[i] : ord[i];
+      if (ctx.measureText(prov).width > maxW && rad) { rader.push(rad); rad = ord[i]; } else rad = prov;
+    }
+    if (rad) rader.push(rad);
+    ctx.restore();
+    for (var j = 0; j < rader.length; j++) txt(rader[j], x, y + j * size * 1.3, size, COL.ink, 'center', 700, maxW);
+  }
+
   function drawIntro() {
     var s = L.s;
     txt('Så för hand', W / 2, H * 0.095, clamp(38 * s, 24, 52), COL.ink, 'center', 900, W - 40);
     txt('Så ett bär i varje skål — rösten räknar.',
       W / 2, H * 0.095 + 38 * s, clamp(17 * s, 12, 22), COL.muted, 'center', 700, W * 0.88);
+    radbryt(INTRO, W / 2, H * 0.095 + 38 * s + clamp(30 * s, 22, 40), clamp(17 * s, 13, 21), Math.min(W * 0.84, 560));
 
     /* liten demorad: tre skålar med bär i */
     var pr = clamp(Math.min(W, H) * 0.085, 34, 62);
@@ -525,6 +542,7 @@
 
   /* ---------------- spelet ---------------- */
 
+  var forstaGangen = true;
   function startSpel() {
     G.fas = 'spel';
     G.turn = 'du';
@@ -536,6 +554,8 @@
     G.timers = [];
     G.tid = 0; G.runda = 0; G.hintT = -1;
     layout();
+    /* sägs inifrån trycket på Spela; de två meningarna nedan väntar tills den är slut */
+    if (forstaGangen) { forstaGangen = false; say(INTRO, true); }
     efter(350, function () { say('Din tur.', true); });
     efter(1300, function () {
       if (G.fas === 'spel') { say('Ta en skål med bär och så framåt.', true); G.hintT = G.runda; }
@@ -561,6 +581,14 @@
   function sowStep() {
     var h = G.hand;
     if (!h) return;
+    /* nästa bär först när rösten har räknat färdigt (högst 2,5 s extra), så
+       varje tal hörs helt och hör ihop med sitt bär */
+    if (h.total - h.kvar >= 1 && window.__rostTalar && window.__rostTalar() && (h.vantat || 0) < 2.5) {
+      h.vantat = (h.vantat || 0) + 0.1;
+      efter(100, sowStep);
+      return;
+    }
+    h.vantat = 0;
     if (h.kvar <= 0) { finishSow(); return; }
     var j = nextSlot(h.cur, h.who);
     h.cur = j;
@@ -692,7 +720,7 @@
     if (G.fas === 'fest') {
       if (iCirc(p, L.igen)) { startSpel(); return; }
       var f = pitVid(p);
-      if (f >= 0 && G.b[f] > 0 && !G.hand) { G.tid = 0; G.hintT = G.runda; startSow(f, 'du'); }
+      if (f >= 0 && G.b[f] > 0 && !G.hand) { G.tid = 0; G.hintT = G.runda; tyst(); startSow(f, 'du'); }
       return;
     }
     /* spel: din tur */
@@ -701,8 +729,12 @@
     if (i < 0) return;
     if (G.b[i] === 0) { nej(); say('Välj en skål med bär.', true); return; }
     G.tid = 0;
+    tyst();
     startSow(i, 'du');
   }
+
+  /* barnets eget drag: det som sägs nu får ge plats åt räkningen */
+  function tyst() { if (window.__rostStopp) window.__rostStopp(); }
 
   cv.addEventListener('pointerdown', function (e) {
     e.preventDefault();

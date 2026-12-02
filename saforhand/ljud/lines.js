@@ -26,5 +26,6 @@ window.__ROST = {
  "Min korg har fler bär! En gång till?": "saforhand-25",
  "Lika många! Vilket bra spel!": "saforhand-26",
  "Bra spelat!": "saforhand-27",
- "Nu leker vi bara!": "saforhand-28"
+ "Nu leker vi bara!": "saforhand-28",
+ "Du och Kotten turas om att flytta bär. Tryck på en skål med bär, så lägger du ett bär i varje skål framåt.": "saforhand-29"
 };

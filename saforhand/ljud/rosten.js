@@ -4,7 +4,8 @@
  *
  *   window.__rost(text)       -> true om en fil spelades (eller försökte spelas)
  *   window.__rost(text, true) -> samma (nu finns kvar för gamla anrop)
- *   window.__rostStopp()      -> stoppar pågående fil
+ *   window.__rostStopp()      -> stoppar pågående fil och tömmer kön (bara vid barnets tryck)
+ *   window.__rostTalar()      -> true medan en mening spelas eller väntar i kön
  *   window.__rostFinns(text)  -> true om texten har en fil
  *   window.__rostUpplast      -> true när ljudet är upplåst av ett första tryck
  *   window.__rostFel(text)    -> anropas om webbläsaren nekade uppspelningen
@@ -18,6 +19,9 @@
  * en annan spelas väntar tills den är slut – så klipps ingen mening av.
  * Den första meningen som sägs inifrån ett tryck tar över direkt och tömmer
  * kön, liksom __rostStopp().
+ *
+ * Upplåsningen vid första trycket spelar varje fil ljudlöst (muted – iPad och
+ * iPhone bryr sig inte om volume) och rör aldrig en fil som ska höras.
  */
 (function () {
   var ROST = (window.__ROST = window.__ROST || {});
@@ -63,6 +67,13 @@
     return e && e.isTrusted && /^(pointer|mouse|touch|key|click|dblclick)/.test(e.type) ? e : null;
   }
   function spelar() { return !!(inne && (forsoker || (!inne.paused && !inne.ended))); }
+  window.__rostTalar = function () { return spelar() || ko.length > 0; };
+  /* ska filen höras nu eller snart? då får upplåsningen inte röra den */
+  function behovs(a) {
+    if (a === inne) return true;
+    for (var i = 0; i < ko.length; i++) if (pool[kolla(ko[i])] === a) return true;
+    return false;
+  }
   function nasta() {
     if (!ko.length || spelar()) return;
     starta(ko.shift());
@@ -118,6 +129,7 @@
     if (inne && inne !== a) stopp();
     inne = a;
     try { a.currentTime = 0; } catch (e) {}
+    a.muted = false;
     a.volume = 1;
     spela(a, String(text), 1, ++serie);
     return true;
@@ -149,19 +161,21 @@
     for (var k in ROST) {
       if (!Object.prototype.hasOwnProperty.call(ROST, k)) continue;
       (function (a) {
-        if (!a) return;
+        if (!a || behovs(a)) return;   /* den här ska höras – lås inte upp den med en paus */
+        a.muted = true;
         a.volume = 0;
+        var tillbaka = function () { a.muted = false; a.volume = 1; };
         var p = a.play();
         if (p && p.then) {
           p.then(function () {
             setTimeout(function () {
-              if (inne === a) { a.volume = 1; return; }  /* rösten spelar nu – pausa inte */
+              if (behovs(a)) { tillbaka(); return; }  /* rösten spelar nu – pausa inte */
               try { a.pause(); a.currentTime = 0; } catch (e) {}
-              a.volume = 1;
+              tillbaka();
             }, 120);
-          }).catch(function () { a.volume = 1; });
+          }).catch(tillbaka);
         } else {
-          a.volume = 1;
+          tillbaka();
         }
       })(element(ROST[k]));
     }
