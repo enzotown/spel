@@ -3,7 +3,7 @@
  * ljud/lines.js fyller window.__ROST = { "exakt mening": "filnamn" }.
  *
  *   window.__rost(text)       -> true om en fil spelades (eller försökte spelas)
- *   window.__rost(text, true) -> samma, men stoppar det som spelas först
+ *   window.__rost(text, true) -> samma (nu finns kvar för gamla anrop)
  *   window.__rostStopp()      -> stoppar pågående fil
  *   window.__rostFinns(text)  -> true om texten har en fil
  *   window.__rostUpplast      -> true när ljudet är upplåst av ett första tryck
@@ -13,6 +13,11 @@
  *  - skapas varje ljud bara en gång och återanvänds (pool),
  *  - låses alla röster upp med ett tystlit tryck på sidan första gången,
  *  - säger appen sin mening direkt i klickhanteraren (se app.js).
+ *
+ * Kö: en mening som appen startar själv (en timer, nästa steg i spelet) medan
+ * en annan spelas väntar tills den är slut – så klipps ingen mening av.
+ * Den första meningen som sägs inifrån ett tryck tar över direkt och tömmer
+ * kön, liksom __rostStopp().
  */
 (function () {
   var ROST = (window.__ROST = window.__ROST || {});
@@ -35,6 +40,7 @@
         a.setAttribute('data-fil', id + '.mp3');
         a.load();
       } catch (e) { return null; }
+      a.addEventListener('ended', function () { if (inne === a) nasta(); });
       pool[id] = a;
     }
     return a;
@@ -47,7 +53,29 @@
       inne = null;
     }
   }
-  window.__rostStopp = stopp;
+  window.__rostStopp = function () { ko = []; serie++; stopp(); };   /* serie++: inget nytt försök efter stopp */
+
+  /* ---- kön ---- */
+  var ko = [], koVakt = null, tryckNu = null, forsoker = false;
+  /* sägs meningen inifrån ett tryck (eller en tangent) just nu? då: det trycket */
+  function franTryck() {
+    var e = window.event;
+    return e && e.isTrusted && /^(pointer|mouse|touch|key|click|dblclick)/.test(e.type) ? e : null;
+  }
+  function spelar() { return !!(inne && (forsoker || (!inne.paused && !inne.ended))); }
+  function nasta() {
+    if (!ko.length || spelar()) return;
+    starta(ko.shift());
+  }
+  /* reserv om 'ended' aldrig kommer (nekad, fel, avbruten) */
+  function vakta() {
+    if (koVakt) return;
+    koVakt = setInterval(function () {
+      if (!ko.length) { clearInterval(koVakt); koVakt = null; return; }
+      nasta();
+    }, 400);
+  }
+  function kolla(text) { return ROST[String(text).trim()]; }
   window.__rostFinns = function (text) { return !!(text && ROST[String(text).trim()]); };
 
   /* play() kan avbrytas av att en annan röst pausas i samma andetag
@@ -59,10 +87,12 @@
       log('fel ' + (e && e.name) + ' min=' + min + ' serie=' + serie + ' pausad=' + a.paused + ' tid=' + a.currentTime.toFixed(2));
       if (min !== serie) return;   /* ett äldre play() som avbröts – strunt i det */
       if (e && e.name === 'AbortError' && forsok < 3) {
-        setTimeout(function () { if (min === serie) spela(a, text, forsok + 1, min); }, 90);
+        forsoker = true;
+        setTimeout(function () { forsoker = false; if (min === serie) spela(a, text, forsok + 1, min); }, 90);
         return;
       }
       if (inne === a) inne = null;
+      nasta();
       if (e && (e.name === 'NotAllowedError' || e.name === 'NotSupportedError')) misslyckad = text;
       log('nekad: ' + text.slice(0, 24));
       if (window.__rostFel) window.__rostFel(text, e);
@@ -70,11 +100,17 @@
   }
 
   window.__rost = function (text, nu) {
-    if (!text) return false;
-    var id = ROST[String(text).trim()];
-    if (!id) return false;
-    if (nu) stopp();
-    var a = element(id);
+    if (!text || !kolla(text)) return false;
+    var e = franTryck();
+    /* barnets tryck tar över direkt; en andra mening från samma tryck får vänta */
+    if (e && e !== tryckNu) { tryckNu = e; ko = []; return starta(text); }
+    if (spelar() || ko.length) { ko.push(String(text)); vakta(); return true; }
+    return starta(text);
+  };
+
+  function starta(text) {
+    var id = kolla(text);
+    var a = id && element(id);
     if (!a) return false;
     /* En röst i taget – men pausa inte den fil vi just ska spela om:
        pause() + play() i samma andetag ger AbortError i Safari. */
@@ -92,27 +128,12 @@
   window.__rostFler = function (texter) {
     if (!texter || !texter.length) return false;
     for (var i = 0; i < texter.length; i++) {
-      if (!ROST[String(texter[i]).trim()]) return false;
+      if (!kolla(texter[i])) return false;
     }
-    var kvar = texter.slice(1);
-    if (!window.__rost(texter[0])) return false;
-    var a = inne;
-    if (!a) return false;
-    var klar = false;
-    var nasta = function () {
-      if (klar) return;
-      klar = true;
-      a.removeEventListener('ended', nasta);
-      clearTimeout(vakt);
-      if (!kvar.length) return;
-      window.__rost(kvar.shift());
-      a = inne;
-      if (a) a.addEventListener('ended', nasta);
-    };
-    /* reserv om 'ended' aldrig kommer (t.ex. avbruten uppspelning) */
-    var vakt = setTimeout(nasta, 6000);
-    a.addEventListener('ended', nasta);
-    return true;
+    var forsta = window.__rost(texter[0]);
+    for (var j = 1; j < texter.length; j++) ko.push(String(texter[j]));
+    vakta();
+    return forsta;
   };
 
   /* Lås upp ljudet vid första trycket: spela varje röst tyst en kort stund.
