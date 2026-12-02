@@ -366,17 +366,23 @@
       ctx.save();
       if (!vert) ctx.rotate(Math.PI / 2);
       rr(-lw2 / 2, -lh2 / 2, lw2, lh2, Math.min(10, lw2 * 0.22), S.f);
+      /* a folded, checked blanket: light stripes both ways */
       ctx.fillStyle = S.l;
-      var n = 4, seg = lh2 / n;
-      for (var i = 0; i < n; i += 2) {
-        ctx.globalAlpha = 0.55;
-        ctx.fillRect(-lw2 / 2 + 2, -lr2(lh2, seg, i), lw2 - 4, seg * 0.42);
+      ctx.globalAlpha = 0.6;
+      ctx.fillRect(-lw2 * 0.14, -lh2 / 2 + 2, lw2 * 0.28, lh2 - 4);
+      var n = 6, seg = lh2 / n;
+      for (var i = 0; i < n; i++) {
+        ctx.fillRect(-lw2 / 2 + 2, -lh2 / 2 + seg * (i + 0.36), lw2 - 4, seg * 0.28);
       }
       ctx.globalAlpha = 1;
+      ctx.fillStyle = S.d;
+      ctx.fillRect(-lw2 / 2 + 2, -lh2 / 2 + seg * 2, lw2 - 4, 3);
+      ctx.fillRect(-lw2 / 2 + 2, -lh2 / 2 + seg * 4, lw2 - 4, 3);
       /* fransar */
       ctx.fillStyle = '#c9d8ef';
       for (var k = 0; k < 5; k++) {
         ctx.fillRect(-lw2 / 2 + 3 + k * (lw2 - 6) / 4.5, lh2 / 2 - 2, lw2 * 0.06, lw2 * 0.12);
+        ctx.fillRect(-lw2 / 2 + 3 + k * (lw2 - 6) / 4.5, -lh2 / 2 - lw2 * 0.10, lw2 * 0.06, lw2 * 0.12);
       }
       ctx.restore();
       return;
@@ -392,9 +398,13 @@
       ctx.globalAlpha = 0.5;
       rr(-bw * 0.30, -bh / 2 + bh * 0.08, bw * 0.22, bh * 0.40, bw * 0.12);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(120,80,30,.35)';
+      /* a loaf: a dark crust edge and three slanted cuts across the top */
+      ctx.strokeStyle = S.d; ctx.lineWidth = Math.max(2, bw * 0.05);
+      rr(-bw / 2, -bh / 2, bw, bh, bw * 0.45); ctx.stroke();
+      ctx.strokeStyle = '#f6dfb2'; ctx.lineWidth = Math.max(3, bw * 0.08); ctx.lineCap = 'round';
       for (var j = 0; j < 3; j++) {
-        circ(-bw * 0.12 + j * bw * 0.16, bh * 0.12 + (j % 2) * bh * 0.10, bw * 0.045, 'rgba(120,80,30,.35)');
+        var cy = -bh * 0.26 + j * bh * 0.26;
+        ctx.beginPath(); ctx.moveTo(-bw * 0.22, cy + bh * 0.07); ctx.lineTo(bw * 0.22, cy - bh * 0.07); ctx.stroke();
       }
       ctx.restore();
       return;

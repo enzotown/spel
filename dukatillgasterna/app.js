@@ -260,21 +260,21 @@
     } else if (kind === 'gaffel') {
       var hw = u * 0.42, hh = u * 1.05;
       el(x, y + hh * 0.52, hw * 0.9, hh * 0.06, 'rgba(70,50,20,.12)');
-      /* handtag */
-      rr(x - hw * 0.30, y - hh * 0.05, hw * 0.60, hh * 0.98, hw * 0.26, COL.steel);
-      rr(x - hw * 0.30, y - hh * 0.05, hw * 0.24, hh * 0.98, hw * 0.12, 'rgba(255,255,255,.45)');
-      /* huvud med tre tänder */
+      /* a fork: a long handle, a neck that widens, four thin tines in one piece */
+      rr(x - hw * 0.22, y - hh * 0.20, hw * 0.44, hh * 1.12, hw * 0.22, COL.steel);
+      rr(x - hw * 0.22, y - hh * 0.20, hw * 0.16, hh * 1.12, hw * 0.08, 'rgba(255,255,255,.45)');
       ctx.beginPath();
-      ctx.moveTo(x - hw, y - hh * 0.98);
-      ctx.lineTo(x + hw, y - hh * 0.98);
-      ctx.lineTo(x + hw * 0.86, y - hh * 0.20);
-      ctx.lineTo(x - hw * 0.86, y - hh * 0.20);
+      ctx.moveTo(x - hw * 0.22, y - hh * 0.16);
+      ctx.lineTo(x + hw * 0.22, y - hh * 0.16);
+      ctx.lineTo(x + hw * 0.66, y - hh * 0.56);
+      ctx.lineTo(x - hw * 0.66, y - hh * 0.56);
       ctx.closePath();
       ctx.fillStyle = COL.steel; ctx.fill();
-      for (var t = -1; t <= 1; t++) {
-        rr(x + t * hw * 0.62 - hw * 0.11, y - hh * 1.34, hw * 0.22, hh * 0.46, hw * 0.11, COL.steelD);
+      for (var t = 0; t < 4; t++) {
+        var tx = x + (-0.66 + t * 0.44) * hw;
+        rr(tx, y - hh * 1.30, hw * 0.22, hh * 0.80, hw * 0.10, COL.steel);
       }
-      rr(x - hw * 0.86, y - hh * 0.26, hw * 1.72, hh * 0.14, hw * 0.07, COL.steelD);
+      rr(x - hw * 0.66, y - hh * 0.62, hw * 1.32, hh * 0.10, hw * 0.05, COL.steelD);
     } else if (kind === 'servett') {
       var s2 = u * 1.55;
       el(x, y + s2 * 0.42, s2 * 0.5, s2 * 0.10, 'rgba(70,50,20,.12)');
