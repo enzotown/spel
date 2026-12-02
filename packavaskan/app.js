@@ -304,7 +304,7 @@
 
   function stjarnrad() {
     var r = L.starR, gap = r * 3.0, n = 4;
-    var x0 = L.m + r, y = L.m + r;
+    var x0 = Math.max(L.m, 84) + r, y = L.m + r; // till höger om Kottens hörn
     for (var i = 0; i < n; i++) {
       var har = i < G.stjarnor;
       star(x0 + i * gap, y, r, har ? COL.star : 'rgba(63,74,58,.14)', har ? COL.starD : null);

@@ -505,9 +505,10 @@ function drawHUD() {
   if (G.mode === 'spel') {
     const n = bowlCount();
     const dr = s * 0.22;
+    const x0 = Math.max(s * 1.3, 84 + dr);   // till höger om Kottens hörn (80 × 80)
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
-      ctx.arc(s * 1.3 + i * dr * 2.8, py, dr, 0, 6.283);
+      ctx.arc(x0 + i * dr * 2.8, py, dr, 0, 6.283);
       ctx.fillStyle = i < n ? '#e06d6d' : 'rgba(120,95,60,0.22)';
       ctx.fill();
     }

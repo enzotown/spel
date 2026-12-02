@@ -363,7 +363,9 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     /* sol och moln */
-    var sx = W * 0.055, sy = H * 0.050, sr = clamp(Math.min(W, H) * 0.035, 12, 30);
+    /* Kottens hörn (80 × 80 uppe till vänster) ska vara tomt: solen och glorian ligger under det */
+    var sr = clamp(Math.min(W, H) * 0.035, 12, 30);
+    var sx = W * 0.055, sy = Math.max(H * 0.050, 84 + sr * 1.8);
     ctx.fillStyle = 'rgba(255,240,180,.75)';
     circ(sx, sy, sr * 1.8, 'rgba(255,240,180,.35)');
     circ(sx, sy, sr, 'rgba(255,214,96,.85)');
@@ -389,7 +391,7 @@
 
   function fragaRad() {
     var s = L.s;
-    var maxW = W - 2 * L.m - clamp(9 * s, 6, 12) * 10.6;
+    var maxW = Math.min(W - 2 * L.m - clamp(9 * s, 6, 12) * 10.6, W - 2 * 84);   // fritt från Kottens hörn
     txt('Hur många klossar är ' + SAKER[G.ri].namn + ' lång?', W / 2, L.qY, 26 * s, COL.ink, 'center', 800, Math.max(120, maxW));
   }
 

@@ -491,7 +491,7 @@
 
   function drawStars() {
     var n = MALS.length, r = Math.min(11 * s, W * 0.016);
-    var x0 = 16 * s + r;
+    var x0 = Math.max(16 * s, 84) + r;   // till höger om Kottens hörn (80 × 80)
     var y = 22 * s;
     for (var i = 0; i < n; i++) {
       var fylld = i < G.stjarnor;
