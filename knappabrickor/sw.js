@@ -1,5 +1,5 @@
 /* Knäppa brickor — offline efter första besöket. */
-const CACHE = 'kotten-knappabrickor-v3';
+const CACHE = 'kotten-knappabrickor-v4';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
