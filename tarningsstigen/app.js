@@ -504,7 +504,9 @@
 
     /* demonstration: två tärningar ovanför stigen */
         var d = L.dieSize * 1.05;
-        var dy = H * (L.land ? 0.245 : 0.315);
+        /* under underrubriken, aldrig ovanpå den (iPad på bredden) */
+        var dy = Math.max(H * (L.land ? 0.245 : 0.315),
+          titelY + clamp(H * 0.062, 18, 42) + clamp(Math.min(W, H) * 0.036, 11, 22) * 0.6 + d * 0.62);
         drawDie(W / 2 - d * 0.62, dy, d, 2, -0.06);
         drawDie(W / 2 + d * 0.62, dy, d, 3, 0.07);
 
@@ -551,6 +553,7 @@
 
     var br = clamp(Math.min(W, H) * 0.070, 27, 54);
     var bx = W / 2, by = H - clamp(H * 0.115, 46, 96);
+    by = Math.min(by, H - br - clamp(H * 0.044, 14, 32) - 16);   /* texten under knappen får plats */
     drawVidare(bx, by, br, 'again', t);
     L.igen = { x: bx, y: by, r: br };
     var ty = by + br + clamp(H * 0.044, 14, 32);

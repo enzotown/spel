@@ -777,11 +777,13 @@
 
   function drawIntro(t) {
     var titelY = H * 0.17;
-    textFit('Vilken hör', W / 2, titelY, W * 0.84, clamp(Math.min(W, H) * 0.105, 26, 66), COL.ink, 800);
-    textFit('inte hit?', W / 2, titelY + clamp(H * 0.062, 20, 44), W * 0.84,
-            clamp(Math.min(W, H) * 0.105, 26, 66), COL.ink, 800);
-    textFit('tre hör ihop — hitta den fjärde', W / 2, titelY + clamp(H * 0.125, 40, 92),
-            W * 0.8, clamp(Math.min(W, H) * 0.036, 11, 22), COL.muted, 700);
+    /* radavståndet följer rubrikens storlek, annars går raderna i varandra på en iPad */
+    var titelFs = clamp(Math.min(W, H) * 0.105, 26, 66), underFs = clamp(Math.min(W, H) * 0.036, 11, 22);
+    var rad2 = titelY + titelFs * 1.02;
+    textFit('Vilken hör', W / 2, titelY, W * 0.84, titelFs, COL.ink, 800);
+    textFit('inte hit?', W / 2, rad2, W * 0.84, titelFs, COL.ink, 800);
+    textFit('tre hör ihop — hitta den fjärde', W / 2, rad2 + titelFs * 0.5 + underFs * 0.9 + 4,
+            W * 0.8, underFs, COL.muted, 700);
 
     /* fyra små kort i solfjäder */
     var cw = clamp(Math.min(W * 0.22, H * 0.17), 62, 150);

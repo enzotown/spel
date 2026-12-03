@@ -1,5 +1,5 @@
 /* Hitta längden — offline efter första besöket. */
-const CACHE = 'kotten-hittalangden-v5';
+const CACHE = 'kotten-hittalangden-v6';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",

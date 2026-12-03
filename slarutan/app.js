@@ -583,12 +583,15 @@ function drawKotten() {
 
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
-  text('Slå rutan', Math.max(W * 0.035, 76), L.topBar * 0.5,
-    fitFont('Slå rutan', fs, W * 0.34, 11), COL.ink, 'left');
+  const tx = Math.max(W * 0.035, 76), tfs = fitFont('Slå rutan', fs, W * 0.34, 11);
+  text('Slå rutan', tx, L.topBar * 0.5, tfs, COL.ink, 'left');
 
-  const sr = L.starR, gap = sr * 0.62;
-  const span = RUNDOR * sr * 2 + (RUNDOR - 1) * gap;
-  const cx = L.helpX - L.helpR - 16 - span / 2;
+  /* stjärnorna får inte gå in i rubriken på en smal telefon: krymp dem hellre */
+  let sr = L.starR, gap = sr * 0.62;
+  let span = RUNDOR * sr * 2 + (RUNDOR - 1) * gap;
+  const hoger = L.helpX - L.helpR - 16, plats = hoger - (tx + (setFont(tfs), ctx.measureText('Slå rutan').width) + 10);
+  if (span > plats) { sr = Math.max(6, plats / (RUNDOR * 2 + (RUNDOR - 1) * 0.62)); gap = sr * 0.62; span = RUNDOR * sr * 2 + (RUNDOR - 1) * gap; }
+  const cx = hoger - span / 2;
   for (let i = 0; i < RUNDOR; i++) {
     const x = cx - span / 2 + sr + i * (sr * 2 + gap);
     starPath(x, L.topBar * 0.5, sr);
