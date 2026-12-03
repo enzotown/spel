@@ -169,7 +169,10 @@
         if (p && p.then) {
           p.then(function () {
             setTimeout(function () {
-              if (behovs(a)) { tillbaka(); return; }  /* rösten spelar nu – pausa inte */
+              /* rösten spelar den nu – pausa inte. En fil som bara väntar i kön
+                 stoppas tyst här och spelas från början när det blir dess tur
+                 (annars hördes den ovanpå meningen före). */
+              if (a === inne) { tillbaka(); return; }
               try { a.pause(); a.currentTime = 0; } catch (e) {}
               tillbaka();
             }, 120);
