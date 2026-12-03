@@ -1,7 +1,7 @@
 /* Laga soppa — offline efter första besöket. */
-const CACHE = 'kotten-lagasoppa-v7';
+const CACHE = 'kotten-lagasoppa-v8';
 const ASSETS = [
-  "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
+  "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "ljud/lines.js", "ljud/rosten.js"
 ].concat(Array.from({ length: 41 }, (_, i) => 'ljud/lagasoppa-' + String(i + 1).padStart(2, '0') + '.mp3'));
 self.addEventListener('install', (e) => {

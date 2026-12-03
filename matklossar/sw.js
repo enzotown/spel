@@ -1,7 +1,7 @@
 /* Mät med klossar — offline efter första besöket. */
-const CACHE = 'kotten-matklossar-v6';
+const CACHE = 'kotten-matklossar-v7';
 const ASSETS = [
-  "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
+  "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
   "ljud/lines.js", "ljud/rosten.js"
 ].concat(Array.from({ length: 30 }, (_, i) => 'ljud/matklossar-' + String(i + 1).padStart(2, '0') + '.mp3'));

@@ -1,7 +1,7 @@
 /* Kendama — offline efter första besöket. */
-const CACHE = 'kotten-kendama-v5';
+const CACHE = 'kotten-kendama-v6';
 const ASSETS = [
-  "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
+  "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
   "ljud/lines.js", "ljud/rosten.js"
 ].concat(Array.from({ length: 14 }, (_, i) => 'ljud/kendama-' + String(i + 1).padStart(2, '0') + '.mp3'));
