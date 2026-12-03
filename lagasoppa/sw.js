@@ -1,5 +1,5 @@
 /* Laga soppa — offline efter första besöket. */
-const CACHE = 'kotten-lagasoppa-v4';
+const CACHE = 'kotten-lagasoppa-v5';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
   "ljud/lines.js", "ljud/rosten.js"

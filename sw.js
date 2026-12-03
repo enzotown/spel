@@ -1,5 +1,5 @@
 // Offline: startsidan fungerar direkt från hemskärmen, ikonerna cachas när de setts.
-const CACHE = 'marre-spelen-v53';
+const CACHE = 'marre-spelen-v54';
 const ASSETS = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

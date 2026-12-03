@@ -1,5 +1,5 @@
 /* Duka till gästerna — offline efter första besöket. */
-const CACHE = 'kotten-dukatillgasterna-v3';
+const CACHE = 'kotten-dukatillgasterna-v4';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
