@@ -4,7 +4,7 @@
  * ny version av spelet når en iPad som redan spelat. Resten (ljud, ikoner)
  * serveras från cachen och fungerar utan nät.
  */
-const CACHE = 'kotten-vridratt-v9';
+const CACHE = 'kotten-vridratt-v10';
 const ASSETS = ["index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png", "icon-512.png",
   "ljud/lines.js", "ljud/rosten.js",

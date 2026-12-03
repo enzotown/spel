@@ -499,7 +499,7 @@
       if (alla || G.klar[i]) {
         circ(s.x, s.y, s.r, COL.star);
         ctx.save();
-        ctx.translate(s.x, s.y); ctx.scale(s.r * 0.052, s.r * 0.052);
+        ctx.translate(s.x, s.y); ctx.scale(s.r * 0.0052, s.r * 0.0052);   /* path radius 100 -> 0.52 r, inside the coin */
         ctx.beginPath();
         for (var k = 0; k < 10; k++) {
           var a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? 0.44 : 1;
@@ -523,12 +523,13 @@
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = COL.ink;
     var txt = 'Vrid rätt';
-    var maxW = L.stjar[0].x - L.stjar[0].r - L.m - 12;
+    var tx = Math.max(84, L.m);
+    var maxW = L.stjar[0].x - L.stjar[0].r - tx - 12;   /* the title starts at tx, right of the Kotten corner */
     while (ctx.measureText(txt).width > maxW && ts > 11) {
       ts -= 1;
       ctx.font = '800 ' + ts + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
     }
-    ctx.fillText(txt, Math.max(84, L.m), L.topBar * 0.5);
+    ctx.fillText(txt, tx, L.topBar * 0.5);
     ctx.restore();
     drawStjar(alla);
   }
@@ -830,6 +831,11 @@
 
   function draw(t) {
     try {
+      /* The canvas has DPR device pixels per CSS pixel; everything below is
+         drawn and hit-tested in CSS pixels. Without this scale a phone or
+         iPad (DPR 2-3) showed the game shrunk into the top-left corner while
+         taps were checked at the full-size positions, so taps missed. */
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       drawBg(t);
       if (G.fas === 'intro') drawIntro(t);
       else if (G.fas === 'spel') drawSpel(t);
