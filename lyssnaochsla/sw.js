@@ -1,5 +1,5 @@
 /* Lyssna och slå — offline efter första besöket. */
-const CACHE = 'kotten-lyssnaochsla-v6';
+const CACHE = 'kotten-lyssnaochsla-v7';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
