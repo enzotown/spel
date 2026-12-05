@@ -203,6 +203,7 @@ function tryCatch() {
     if (G.t - G.lastHint > 2) { G.lastHint = G.t; say('Ta stenen som ligger på bordet.'); }
     return false;
   }
+  const fx = s.fly.x, fy = s.fly.y;
   s.fly = null;
   G.flyStone = null;
   pling();
@@ -217,7 +218,8 @@ function tryCatch() {
   }
   s.inBowl = true;
   s.slot = G.slotNext++;
-  s.pick = { x0: s.fly ? s.fly.x : s.x, y0: s.fly ? s.fly.y : s.y, t: 0 };
+  s.x = fx; s.y = fy;
+  s.pick = { x0: fx, y0: fy, t: 0 };
   G.phase = 'klar';
   G.klarT = 0;
   return true;

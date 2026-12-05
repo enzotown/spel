@@ -153,6 +153,9 @@
     var x0 = W - m - r - 5 * g2;
     L.stjar = [];
     for (var k = 0; k < 6; k++) L.stjar.push({ x: x0 + k * g2, y: topBar * 0.5, r: r });
+    /* högtalaren: uppläsningen kan höras igen (till vänster om stjärnorna) */
+    var spkR = clamp(topBar * 0.30, 14, 22);
+    L.spk = { x: x0 - spkR * 2.0, y: topBar * 0.5, r: spkR };
   }
 
   /* ---------------- spelgång ---------------- */
@@ -172,6 +175,8 @@
     G.klarNu = false; G.klarT = 0;
     G.fel = 0; G.skak = -1; G.skakT = 0; G.hint = 0;
     G.pause = 0; G.glomd = null; G.festVal = -1;
+    /* frågan läses upp i varje omgång, inte bara den första */
+    say('Vilken hör inte hit?', true);
   }
 
   function startSpel() {
@@ -179,7 +184,6 @@
     G.klar = [false, false, false, false, false, false];
     G.gnistor = []; G.flyg = []; G.festVal = -1; G.festT = 0;
     nyRunda(0);
-    say('Vilken hör inte hit?', true);
   }
 
   function rattSvar() {
@@ -260,6 +264,8 @@
       if (!L.start || Math.hypot(p.x - L.start.x, p.y - L.start.y) < L.start.r * 1.45) startSpel();
       return;
     }
+    /* högtalaren: hör frågan igen */
+    if (iSpk(p)) { say('Vilken hör inte hit?', true); return; }
     if (G.fas === 'fest') {
       if (rundKnapp(p)) { startSpel(); return; }
       var fi = festKortAt(p);
@@ -636,6 +642,39 @@
     ctx.restore();
   }
 
+  /* ---------------- högtalarknapp (läs om frågan) ---------------- */
+  function drawSpk(t) {
+    var s = L.spk;
+    if (!s) return;
+    circ(s.x, s.y, s.r, 'rgba(255,255,255,0.82)');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(63,58,52,0.18)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = COL.ink;
+    var r = s.r;
+    ctx.beginPath();
+    ctx.moveTo(s.x - r * 0.46, s.y - r * 0.16);
+    ctx.lineTo(s.x - r * 0.14, s.y - r * 0.16);
+    ctx.lineTo(s.x + r * 0.18, s.y - r * 0.46);
+    ctx.lineTo(s.x + r * 0.18, s.y + r * 0.46);
+    ctx.lineTo(s.x - r * 0.14, s.y + r * 0.16);
+    ctx.lineTo(s.x - r * 0.46, s.y + r * 0.16);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    var pul = 1 + 0.10 * Math.sin(t * 4);
+    ctx.beginPath(); ctx.arc(s.x + r * 0.30, s.y, r * 0.34 * pul, -0.9, 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x + r * 0.30, s.y, r * 0.58 * pul, -0.9, 0.9); ctx.stroke();
+    ctx.restore();
+  }
+
+  function iSpk(p) {
+    if (!L.spk) return false;
+    var dx = p.x - L.spk.x, dy = p.y - L.spk.y, r = L.spk.r * 1.35;
+    return dx * dx + dy * dy < r * r;
+  }
+
   function drawStjar(t) {
     for (var i = 0; i < 6; i++) {
       var s = L.stjar[i], fylld = G.klar[i];
@@ -669,7 +708,7 @@
     ctx.fillStyle = COL.ink;
     var txt = 'Vilken hör inte hit?';
     var tx = Math.max(L.m, 78);
-    var maxW = L.stjar[0].x - L.stjar[0].r - tx - 12;
+    var maxW = (L.spk ? L.spk.x - L.spk.r : L.stjar[0].x - L.stjar[0].r) - tx - 12;
     while (ctx.measureText(txt).width > maxW && ts > 11) {
       ts -= 1;
       ctx.font = '800 ' + ts + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
@@ -933,6 +972,7 @@
   function draw(t) {
     try {
       drawBg(t);
+      drawSpk(t);
       if (G.fas === 'intro') drawIntro(t);
       else if (G.fas === 'spel') drawSpel(t);
       else drawFest(t);

@@ -530,7 +530,7 @@
 
     /* stor rund startknapp */
     var r = Math.min(52 * s, W * 0.09, H * 0.08);
-    var cx = W * 0.66, cy = H - r - 44 * s;
+    var cx = W * 0.66, cy = H - r - 62 * s;   /* pillen under knappen ska gå fri från röstkrediten */
     var pul = 1 + 0.035 * Math.sin(nu * 6.2);
     ctx.save();
     ctx.shadowColor = 'rgba(65,112,47,.35)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;

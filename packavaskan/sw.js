@@ -1,5 +1,5 @@
 /* Packa väskan — offline efter första besöket. */
-const CACHE = 'kotten-packavaskan-v8';
+const CACHE = 'kotten-packavaskan-v9';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",

@@ -669,7 +669,10 @@ function drawKotten() {
 /* ---------------- rita: HUD ---------------- */
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
-  text('Kasta pinnarna', Math.max(W * 0.042, 78), L.topBar * 0.5, fitFont('Kasta pinnarna', fs, W * 0.36, 11), COL.ink, 'left');
+  /* namnet får inte gå in under pjäserna – får det inte plats (smal telefon) står det bara på startskärmen */
+  const tx = Math.max(W * 0.042, 78), plats = Math.min(W * 0.36, W * 0.55 - L.tokR * 2.4 - 10 - tx);
+  const tfs = fitFont('Kasta pinnarna', fs, plats, 11);
+  if (ctx.measureText('Kasta pinnarna').width <= plats) text('Kasta pinnarna', tx, L.topBar * 0.5, tfs, COL.ink, 'left');
 
   /* vems tur: två pjäser i mitten, den aktivas lyser */
   const cx = W * 0.55;

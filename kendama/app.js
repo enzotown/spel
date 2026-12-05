@@ -666,12 +666,14 @@ function drawKotten() {
 
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
-  text('Kendama', Math.max(W * 0.035, 76), L.topBar * 0.5,
-    fitFont('Kendama', fs, W * 0.34, 11), COL.ink, 'left');
 
   const sr = L.starR, gap = sr * 0.62;
   const span = ANTAL * sr * 2 + (ANTAL - 1) * gap;
   const cx = L.helpX - L.helpR - 16 - span / 2;
+  /* namnet får inte gå in under stjärnorna – får det inte plats (smal telefon) står det bara på startskärmen */
+  const tx = Math.max(W * 0.035, 76), plats = Math.min(W * 0.34, cx - span / 2 - 10 - tx);
+  const tfs = fitFont('Kendama', fs, plats, 11);
+  if (ctx.measureText('Kendama').width <= plats) text('Kendama', tx, L.topBar * 0.5, tfs, COL.ink, 'left');
   for (let i = 0; i < ANTAL; i++) {
     const x = cx - span / 2 + sr + i * (sr * 2 + gap);
     starPath(x, L.topBar * 0.5, sr);

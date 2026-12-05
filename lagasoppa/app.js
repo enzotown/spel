@@ -762,7 +762,8 @@
     var gap = r * 2.5;
     var y = (G.fas === 'laga' || G.fas === 'kokar' || G.fas === 'klar') ? L.topBar + r * 1.6 : L.m + r * 1.6;
     /* i festen sitter "igen"-knappen uppe till höger: lägg stjärnorna till vänster */
-    var x0 = G.fas === 'fest' ? L.m + (rec - 1) * gap + r : W - L.m - r;
+    /* ... men till höger om Kottens hörn (80×80 uppe till vänster) */
+    var x0 = G.fas === 'fest' ? Math.max(L.m, 88) + (rec - 1) * gap + r : W - L.m - r;
     for (var i = 0; i < rec; i++) {
       var x = x0 - (rec - 1 - i) * gap;
       var tagen = (G.fas === 'fest') || i < G.ri || (i === G.ri && G.fas === 'klar');

@@ -4,8 +4,7 @@
  *
  *   window.__rost(text)       -> true om en fil spelades (eller försökte spelas)
  *   window.__rost(text, true) -> samma (nu finns kvar för gamla anrop)
- *   window.__rostStopp()      -> stoppar pågående fil och tömmer kön (bara när barnet lämnar
- *                                skärmen eller trycker på en stopp-knapp)
+ *   window.__rostStopp()      -> stoppar pågående fil och tömmer kön (bara vid barnets tryck)
  *   window.__rostTalar()      -> true medan en mening spelas eller väntar i kön
  *   window.__rostFinns(text)  -> true om texten har en fil
  *   window.__rostUpplast      -> true när ljudet är upplåst av ett första tryck
@@ -16,12 +15,10 @@
  *  - låses alla röster upp med ett tystlit tryck på sidan första gången,
  *  - säger appen sin mening direkt i klickhanteraren (se app.js).
  *
- * Kö: ingen mening klipps någonsin av. Ett tryck medan en mening hörs väntar
- * som nästa mening (det senaste trycket vinner); en mening som appen startar
- * själv ställs sist i kön. Högst 2 meningar väntar (den äldsta som väntar
- * stryks) och samma mening köas aldrig två gånger i rad. Klippen i en kedja
- * (__rostFler) är en mening och spelas alltid klart tillsammans.
- * __rostStopp() (barnet lämnar skärmen, en stopp-knapp) stoppar och tömmer kön.
+ * Kö: en mening som appen startar själv (en timer, nästa steg i spelet) medan
+ * en annan spelas väntar tills den är slut – så klipps ingen mening av.
+ * Den första meningen som sägs inifrån ett tryck tar över direkt och tömmer
+ * kön, liksom __rostStopp().
  *
  * Upplåsningen vid första trycket spelar varje fil ljudlöst (muted – iPad och
  * iPhone bryr sig inte om volume) och rör aldrig en fil som ska höras.
@@ -30,7 +27,6 @@
   var ROST = (window.__ROST = window.__ROST || {});
   var pool = {};
   var inne = null;
-  var inneText = null;   /* nyckeln för meningen som hörs (för att inte köa den igen) */
   var serie = 0;
   var misslyckad = null;   /* mening som nekades före första trycket */
   var dbg = [];
@@ -59,72 +55,34 @@
       try { inne.pause(); } catch (e) {}
       try { inne.currentTime = 0; } catch (e) {}
       inne = null;
-      inneText = null;
     }
   }
-  window.__rostStopp = function () { ko = []; kedja = []; serie++; stopp(); };   /* serie++: inget nytt försök efter stopp */
+  window.__rostStopp = function () { ko = []; serie++; stopp(); };   /* serie++: inget nytt försök efter stopp */
 
   /* ---- kön ---- */
-  /* ko: meningar som väntar (en text, eller en lista klipp som är en mening);
-     kedja: de klipp som är kvar av meningen som hörs nu */
-  var ko = [], kedja = [], koVakt = null, tryckNu = null, forsoker = false;
-  var MAX_KO = 2;
-  function nyckel(rad) { return Array.isArray(rad) ? rad.join('\u0001') : String(rad); }
+  var ko = [], koVakt = null, tryckNu = null, forsoker = false;
   /* sägs meningen inifrån ett tryck (eller en tangent) just nu? då: det trycket */
   function franTryck() {
     var e = window.event;
     return e && e.isTrusted && /^(pointer|mouse|touch|key|click|dblclick)/.test(e.type) ? e : null;
   }
   function spelar() { return !!(inne && (forsoker || (!inne.paused && !inne.ended))); }
-  window.__rostTalar = function () { return spelar() || ko.length > 0 || kedja.length > 0; };
+  window.__rostTalar = function () { return spelar() || ko.length > 0; };
   /* ska filen höras nu eller snart? då får upplåsningen inte röra den */
   function behovs(a) {
     if (a === inne) return true;
-    var alla = kedja.slice();
-    for (var i = 0; i < ko.length; i++) alla = alla.concat(ko[i]);
-    for (var j = 0; j < alla.length; j++) if (pool[kolla(alla[j])] === a) return true;
+    for (var i = 0; i < ko.length; i++) if (pool[kolla(ko[i])] === a) return true;
     return false;
   }
   function nasta() {
-    if (spelar()) return;
-    if (kedja.length) { var nyckelNu = inneText; starta(kedja.shift()); inneText = nyckelNu; return; }
-    if (ko.length) spelaRad(ko.shift());
-  }
-  /* en hel mening: en text eller en kedja av klipp */
-  function spelaRad(rad) {
-    var lista = Array.isArray(rad) ? rad.slice() : [String(rad)];
-    kedja = lista.slice(1);
-    var ok = starta(lista[0]);
-    if (ok) inneText = nyckel(rad);
-    if (kedja.length) vakta();
-    return ok;
-  }
-  /* lägg en mening i kön: aldrig samma två gånger i rad, högst MAX_KO väntar */
-  function koa(rad) {
-    var sista = ko.length ? nyckel(ko[ko.length - 1]) : inneText;
-    if (sista !== nyckel(rad)) { ko.push(rad); if (ko.length > MAX_KO) ko.shift(); }
-    vakta();
-    return true;
-  }
-  function sag(rad) {
-    var e = franTryck();
-    if (e && e !== tryckNu) {
-      tryckNu = e;
-      /* barnets tryck: inget spelas -> direkt (Safari kräver det inifrån trycket) */
-      if (!spelar() && !kedja.length) { ko = []; return spelaRad(rad); }
-      /* något spelas: låt det tala klart, det senaste trycket väntar näst på tur */
-      ko = (inneText === nyckel(rad)) ? [] : [rad];
-      vakta();
-      return true;
-    }
-    if (spelar() || ko.length || kedja.length) return koa(rad);
-    return spelaRad(rad);
+    if (!ko.length || spelar()) return;
+    starta(ko.shift());
   }
   /* reserv om 'ended' aldrig kommer (nekad, fel, avbruten) */
   function vakta() {
     if (koVakt) return;
     koVakt = setInterval(function () {
-      if (!ko.length && !kedja.length) { clearInterval(koVakt); koVakt = null; return; }
+      if (!ko.length) { clearInterval(koVakt); koVakt = null; return; }
       nasta();
     }, 400);
   }
@@ -154,7 +112,11 @@
 
   window.__rost = function (text, nu) {
     if (!text || !kolla(text)) return false;
-    return sag(String(text));
+    var e = franTryck();
+    /* barnets tryck tar över direkt; en andra mening från samma tryck får vänta */
+    if (e && e !== tryckNu) { tryckNu = e; ko = []; return starta(text); }
+    if (spelar() || ko.length) { ko.push(String(text)); vakta(); return true; }
+    return starta(text);
   };
 
   function starta(text) {
@@ -166,7 +128,6 @@
     log('spela ' + id + ' serie=' + (serie + 1) + ' inne=' + (inne ? (inne.getAttribute('data-fil') || '?') : 'null') + ' pausad=' + (inne ? inne.paused : '-'));
     if (inne && inne !== a) stopp();
     inne = a;
-    inneText = String(text);
     try { a.currentTime = 0; } catch (e) {}
     a.muted = false;
     a.volume = 1;
@@ -181,9 +142,10 @@
     for (var i = 0; i < texter.length; i++) {
       if (!kolla(texter[i])) return false;
     }
-    var rad = [];
-    for (var j = 0; j < texter.length; j++) rad.push(String(texter[j]));
-    return sag(rad.length === 1 ? rad[0] : rad);
+    var forsta = window.__rost(texter[0]);
+    for (var j = 1; j < texter.length; j++) ko.push(String(texter[j]));
+    vakta();
+    return forsta;
   };
 
   /* Lås upp ljudet vid första trycket: spela varje röst tyst en kort stund.

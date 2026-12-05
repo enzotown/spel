@@ -618,11 +618,13 @@ function drawKotten() {
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
   const titel = 'Blinda ansiktet';
-  text(titel, Math.max(W * 0.035, 78), L.topBar * 0.5, fitFont(titel, fs, W * 0.34, 11), COL.ink, 'left');
-
   const sr = L.starR, gap = sr * 0.62;
   const span = RUNDOR * sr * 2 + (RUNDOR - 1) * gap;
   const cx = L.helpX - L.helpR - 16 - span / 2;
+  /* the title gets the room left of the stars – on a narrow phone it is left out instead of running under them */
+  const tx = Math.max(W * 0.035, 78), rum = cx - span / 2 - 12 - tx;
+  const tfs = fitFont(titel, fs, Math.min(W * 0.34, rum), 11);
+  if (ctx.measureText(titel).width <= rum) text(titel, tx, L.topBar * 0.5, tfs, COL.ink, 'left');
   for (let i = 0; i < RUNDOR; i++) {
     const x = cx - span / 2 + sr + i * (sr * 2 + gap);
     starPath(x, L.topBar * 0.5, sr);

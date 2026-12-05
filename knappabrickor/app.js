@@ -630,13 +630,15 @@ function drawKotten() {
 function drawHUD() {
   const fs = clamp(L.topBar * 0.185, 12, 21);
   /* Kottens hörn (80×80 uppe till vänster) ska vara tomt: rubriken börjar tidigast vid x=76 */
-  text('Knäppa brickor', Math.max(W * 0.035, 76), L.topBar * 0.5,
-    fitFont('Knäppa brickor', fs, W * 0.34, 11), COL.ink, 'left');
 
   /* stjärnorna: en per klar ring */
   const sr = L.starR, gap = sr * 0.62;
   const span = RUNDOR * sr * 2 + (RUNDOR - 1) * gap;
   const cx = L.helpX - L.helpR - 16 - span / 2;
+  /* namnet får inte gå in under stjärnorna – får det inte plats (smal telefon) står det bara på startskärmen */
+  const tx = Math.max(W * 0.035, 76), plats = Math.min(W * 0.34, cx - span / 2 - 10 - tx);
+  const tfs = fitFont('Knäppa brickor', fs, plats, 11);
+  if (ctx.measureText('Knäppa brickor').width <= plats) text('Knäppa brickor', tx, L.topBar * 0.5, tfs, COL.ink, 'left');
   for (let i = 0; i < RUNDOR; i++) {
     const x = cx - span / 2 + sr + i * (sr * 2 + gap);
     starPath(x, L.topBar * 0.5, sr);
