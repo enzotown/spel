@@ -1,5 +1,5 @@
 /* Kendama — offline efter första besöket. */
-const CACHE = 'kotten-kendama-v1';
+const CACHE = 'kotten-kendama-v2';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
